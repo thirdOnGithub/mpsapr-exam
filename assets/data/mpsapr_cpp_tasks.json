@@ -28,37 +28,65 @@
         "inputSummary": "g2 = {{0,1,1,0},{1,0,0,0},{1,0,0,0},{0,0,0,0}}, start = 0, INF = 1e9",
         "checkpoints": [
           {
-            "line": 10,
-            "prompt": "Шаг 0 (после start=0): какие значения v и dist на строке 10?",
+            "line": 5,
+            "prompt": "После инициализации (строка 5) какие значения в dist и par?",
             "options": [
-              "v = 0, dist = [0, INF, INF, INF]",
-              "v = 1, dist = [0, 1, 1, INF]",
+              "dist = [0, INF, INF, INF], par = [-1, -1, -1, -1]",
+              "dist = [0, 1, 1, INF], par = [-1, 0, 0, -1]",
+              "dist = [INF, INF, INF, INF], par = [0, 0, 0, 0]"
+            ],
+            "correctIdx": 0,
+            "vars": {
+              "start": "0",
+              "dist": "[0, INF, INF, INF]",
+              "used": "[F, F, F, F]"
+            }
+          },
+          {
+            "line": 10,
+            "prompt": "Шаг 0: какую вершину v выберет внутренний цикл j = 0..n−1?",
+            "options": [
+              "v = 0 (dist[0] = 0 — минимум)",
+              "v = 1 (первый сосед вершины 0)",
               "v = -1, срабатывает break"
             ],
             "correctIdx": 0,
-            "vars": { "step": "0", "v": "0", "dist": "[0, INF, INF, INF]" }
+            "vars": {
+              "step": "0",
+              "v": "0",
+              "dist[v]": "0"
+            }
           },
           {
             "line": 14,
             "prompt": "После релаксации из v = 0 какие вершины обновятся?",
             "options": [
-              "u = 1 и u = 2 (dist = [0, 1, 1, INF])",
+              "u = 1 и u = 2 (dist = [0, 1, 1, INF], par = [-1, 0, 0, -1])",
               "только u = 1 (dist = [0, 1, INF, INF])",
               "все вершины 1, 2, 3"
             ],
             "correctIdx": 0,
-            "vars": { "v": "0", "dist": "[0, 1, 1, INF]", "par": "[-1, 0, 0, -1]" }
+            "vars": {
+              "v": "0",
+              "dist": "[0, 1, 1, INF]",
+              "par": "[-1, 0, 0, -1]"
+            }
           },
           {
             "line": 10,
-            "prompt": "Шаг 3 (вершины 0,1,2 посещены): что произойдёт на строке 10?",
+            "prompt": "Шаг 3 (вершины 0, 1, 2 посещены): что произойдёт на строке 10?",
             "options": [
-              "v = 3, dist[3] == INF -> сработает break!",
-              "v = -1 -> продолжит цикл",
+              "v = 3, dist[3] == INF → сработает break!",
+              "v = -1 → цикл продолжится до шага 4",
               "dist[3] станет равно 2"
             ],
             "correctIdx": 0,
-            "vars": { "step": "3", "v": "3", "dist[v]": "1000000000 (INF)" }
+            "vars": {
+              "step": "3",
+              "v": "3",
+              "dist[v]": "1000000000 (INF)",
+              "used": "[T, T, T, F]"
+            }
           }
         ],
         "expectedStdout": "dist = {0, 1, 1, 1000000000}, farthestVertex(g2, 3) == -1"
@@ -82,25 +110,46 @@
         "checkpoints": [
           {
             "line": 2,
-            "prompt": "Зашли в вершину v = 0, затем перешли в 1 -> 2. Какие цвета col при входе в 2?",
+            "prompt": "Стартуем dfsCycDir(g, 0, col): какой цвет получит вершина 0 на строке 2?",
+            "options": [
+              "col[0] = 1 (в текущем стеке рекурсии)",
+              "col[0] = 2 (полностью обработана)",
+              "col[0] = 0 (не посещена)"
+            ],
+            "correctIdx": 0,
+            "vars": {
+              "v": "0",
+              "col": "[1, 0, 0]"
+            }
+          },
+          {
+            "line": 2,
+            "prompt": "Из 0 перешли в 1, затем в 2. Какие цвета col при входе в 2?",
             "options": [
               "col = [1, 1, 1] (все в текущем стеке)",
               "col = [2, 1, 1]",
               "col = [0, 1, 1]"
             ],
             "correctIdx": 0,
-            "vars": { "v": "2", "col": "[1, 1, 1]" }
+            "vars": {
+              "v": "2",
+              "col": "[1, 1, 1]"
+            }
           },
           {
             "line": 7,
-            "prompt": "Из 2 нет исходящих рёбер. Каким станет col[2] при возврате в v = 0?",
+            "prompt": "Из 2 нет исходящих рёбер. Каким станет col[2] при возврате в v = 0 и проверке ребра 0→2?",
             "options": [
-              "col[2] = 2 (готова), поэтому ребро 0->2 не даст цикл!",
-              "col[2] = 1, поэтому 0->2 вернёт true (ошибка!)",
+              "col[2] = 2 (готова), поэтому ребро 0→2 не даст цикл!",
+              "col[2] = 1, поэтому 0→2 вернёт true (ложный цикл)",
               "col[2] = 0"
             ],
             "correctIdx": 0,
-            "vars": { "v": "0", "u": "2", "col[2]": "2" }
+            "vars": {
+              "v": "0",
+              "u": "2",
+              "col[2]": "2"
+            }
           }
         ],
         "expectedStdout": "hasCycleDirected(DAG) == false"
@@ -126,25 +175,52 @@
         "checkpoints": [
           {
             "line": 3,
-            "prompt": "Чему равны индекс b = (l+r+1)/2 и опора p = a[b]?",
+            "prompt": "На старте l = 0, r = 9: чему равны b = (l+r+1)/2 и опора p = a[b]?",
             "options": [
               "b = 5, p = 9",
               "b = 4, p = 3",
               "b = 5, p = 3"
             ],
             "correctIdx": 0,
-            "vars": { "l": "0", "r": "9", "b": "5", "p": "9" }
+            "vars": {
+              "l": "0",
+              "r": "9",
+              "b": "5",
+              "p": "9"
+            }
           },
           {
             "line": 7,
-            "prompt": "После обменов для p = 9 какие рекурсивные вызовы будут выполнены?",
+            "prompt": "После циклов while для p = 9: где остановятся i и j перед первым обменом?",
             "options": [
-              "quickSort(a, 0, 8) (так как i=9, j=8)",
+              "i = 5 (a[5]=9), j = 9 (a[9]=2) → обмен 9 ↔ 2",
+              "i = 0 (a[0]=5), j = 9 (a[9]=2) → обмен 5 ↔ 2",
+              "i = 5, j = 5 → холостой обмен"
+            ],
+            "correctIdx": 0,
+            "vars": {
+              "p": "9",
+              "i": "5",
+              "j": "9",
+              "a[i]": "9",
+              "a[j]": "2"
+            }
+          },
+          {
+            "line": 9,
+            "prompt": "После первого прохода i = 9, j = 8 (9 встало в конец). Какие вызовы пойдут дальше?",
+            "options": [
+              "quickSort(a, 0, 8) (так как l < j и i == r)",
               "quickSort(a, 0, 4) и quickSort(a, 5, 9)",
               "quickSort(a, 0, 9)"
             ],
             "correctIdx": 0,
-            "vars": { "i": "9", "j": "8", "left": "[0..8]", "right": "нет" }
+            "vars": {
+              "i": "9",
+              "j": "8",
+              "left": "[0..8]",
+              "right": "нет"
+            }
           }
         ],
         "expectedStdout": "a = {1, 2, 2, 3, 4, 5, 6, 7, 8, 9}"
@@ -168,7 +244,9 @@
           "            dist[u] = dist[w] + g[w][u];",
           "}"
         ],
-        "bugLines": [4],
+        "bugLines": [
+          4
+        ],
         "patches": [
           {
             "id": "p_ok",
@@ -203,7 +281,9 @@
           "            dist[u] = dist[v] + g[v][u], par[u] = v;",
           "}"
         ],
-        "bugLines": [5],
+        "bugLines": [
+          5
+        ],
         "patches": [
           {
             "id": "p_ok",
@@ -242,7 +322,11 @@
           "            dist[u] = dist[v] + g[v][u];",
           "}"
         ],
-        "bugLines": [1, 8, 11],
+        "bugLines": [
+          1,
+          8,
+          11
+        ],
         "patches": [
           {
             "id": "p_ok",
@@ -277,7 +361,10 @@
           "    return false;",
           "}"
         ],
-        "bugLines": [1, 5],
+        "bugLines": [
+          1,
+          5
+        ],
         "patches": [
           {
             "id": "p_ok",
@@ -314,7 +401,9 @@
           "    delete tmp;",
           "}"
         ],
-        "bugLines": [10],
+        "bugLines": [
+          10
+        ],
         "patches": [
           {
             "id": "p_ok",
@@ -347,7 +436,11 @@
           "    return true;",
           "}"
         ],
-        "bugLines": [2, 3, 5],
+        "bugLines": [
+          2,
+          3,
+          5
+        ],
         "patches": [
           {
             "id": "p_ok",
@@ -379,7 +472,9 @@
           "    g[u][v] = 1;",
           "}"
         ],
-        "bugLines": [5],
+        "bugLines": [
+          5
+        ],
         "patches": [
           {
             "id": "p_ok",
@@ -412,7 +507,9 @@
           "                swap(a[j], a[j + h]);",
           "}"
         ],
-        "bugLines": [3],
+        "bugLines": [
+          3
+        ],
         "patches": [
           {
             "id": "p_ok",
@@ -753,25 +850,46 @@
         "checkpoints": [
           {
             "line": 3,
-            "prompt": "До вызова deleteMin(r): какой nodeDepth(r, 6) и nodeDepth(r, 9)?",
+            "prompt": "До вызова deleteMin(r): какие nodeDepth(r, 6) и nodeDepth(r, 9)?",
             "options": [
               "nodeDepth(6) == 2, nodeDepth(9) == -1",
               "nodeDepth(6) == 3, nodeDepth(9) == 0",
               "nodeDepth(6) == 2, nodeDepth(9) == 3"
             ],
             "correctIdx": 0,
-            "vars": { "treeHeight": "3", "sumTree": "34", "inorder": "[1,3,4,5,6,7,8]" }
+            "vars": {
+              "height": "3",
+              "sumTree": "34",
+              "inorder": "[1,3,4,5,6,7,8]"
+            }
+          },
+          {
+            "line": 3,
+            "prompt": "Вызвали r = deleteMin(r): какой узел удалится и освободит память delete r?",
+            "options": [
+              "узел 1 (самый левый, у него left == nullptr)",
+              "узел 3 (родитель минимального)",
+              "узел 4 (потомок узла 3)"
+            ],
+            "correctIdx": 0,
+            "vars": {
+              "minKey": "1",
+              "inorder_after": "[3,4,5,6,7,8]"
+            }
           },
           {
             "line": 13,
-            "prompt": "После r = deleteMin(r) вызываем r = deleteNode(r, 5). Каким станет новый корень?",
+            "prompt": "После r = deleteNode(r, 5) (два потомка): каким станет новый корень дерева?",
             "options": [
-              "6 (минимум правого поддерева 7->6)",
+              "6 (минимум правого поддерева 7→6)",
               "4 (максимум левого поддерева)",
               "7 (правый потомок)"
             ],
             "correctIdx": 0,
-            "vars": { "min(r->right)": "6", "r->key": "6" }
+            "vars": {
+              "min(r->right)": "6",
+              "r->key": "6"
+            }
           }
         ],
         "expectedStdout": "После deleteMin, deleteNode(5), deleteNode(3): inorder = {4, 6, 7, 8}"
@@ -792,15 +910,51 @@
         "inputSummary": "Слова: {\"cat\", \"dog\", \"algorithm\", \"cat\", \"tree\", \"cat\", \"dog\"}",
         "checkpoints": [
           {
-            "line": 5,
-            "prompt": "Что вернут countWord(wr, \"cat\"), countWord(wr, \"x\") и mostFreqWord?",
+            "line": 2,
+            "prompt": "Вставляем слова \"cat\", \"dog\", \"algorithm\". Как расположатся узлы относительно корня \"cat\"?",
             "options": [
-              "count(\"cat\")=3, count(\"x\")=0, mostFreq=(\"cat\", 3)",
-              "count(\"cat\")=1, count(\"x\")=-1, mostFreq=(\"algorithm\", 1)",
-              "count(\"cat\")=3, count(\"x\")=0, mostFreq=(\"dog\", 2)"
+              "left = \"algorithm\", right = \"dog\" (лексикографически)",
+              "left = \"dog\", right = \"algorithm\" (по длине слова)",
+              "оба в правом поддереве (по порядку вставки)"
             ],
             "correctIdx": 0,
-            "vars": { "longestWord": "\"algorithm\"", "mostFreq": "\"cat\" (3)" }
+            "vars": {
+              "root": "\"cat\" (1)",
+              "left": "\"algorithm\" (1)",
+              "right": "\"dog\" (1)"
+            }
+          },
+          {
+            "line": 5,
+            "prompt": "Далее приходит второе слово \"cat\". Какая ветка выполнится в insertWord?",
+            "options": [
+              "else ++r->count (count у \"cat\" станет 2, новый узел не создаётся)",
+              "создаётся дубль \"cat\" в правом поддереве",
+              "слово игнорируется, count остаётся 1"
+            ],
+            "correctIdx": 0,
+            "vars": {
+              "w": "\"cat\"",
+              "r->word": "\"cat\"",
+              "r->count": "2"
+            }
+          },
+          {
+            "line": 5,
+            "prompt": "После всех вставок {\"cat\",\"dog\",\"algorithm\",\"cat\",\"tree\",\"cat\",\"dog\"}: что вернут count(\"cat\"), count(\"x\"), longest и mostFreq?",
+            "options": [
+              "count(\"cat\")=3, count(\"x\")=0, longest=\"algorithm\", mostFreq=(\"cat\", 3)",
+              "count(\"cat\")=1, count(\"x\")=-1, longest=\"cat\", mostFreq=(\"algorithm\", 1)",
+              "count(\"cat\")=3, count(\"x\")=0, longest=\"tree\", mostFreq=(\"dog\", 2)"
+            ],
+            "correctIdx": 0,
+            "vars": {
+              "longest": "\"algorithm\"",
+              "mostFreq": "\"cat\" (3)",
+              "cat": "3",
+              "dog": "2",
+              "tree": "1"
+            }
           }
         ],
         "expectedStdout": "count(cat)=3, count(x)=0, longest=algorithm, mostFreq=cat:3"
@@ -817,7 +971,9 @@
           "deleteMin(r);",
           "inorder(r, out);"
         ],
-        "bugLines": [3],
+        "bugLines": [
+          3
+        ],
         "patches": [
           {
             "id": "p_ok",
@@ -852,7 +1008,11 @@
           "    return r;",
           "}"
         ],
-        "bugLines": [5, 6, 7],
+        "bugLines": [
+          5,
+          6,
+          7
+        ],
         "patches": [
           {
             "id": "p_ok",
@@ -886,7 +1046,11 @@
           "    }",
           "}"
         ],
-        "bugLines": [2, 4, 6],
+        "bugLines": [
+          2,
+          4,
+          6
+        ],
         "patches": [
           {
             "id": "p_ok",
@@ -917,7 +1081,9 @@
           "    return nodeDepth(x < r->key ? r->left : r->right, x, d + 1);",
           "}"
         ],
-        "bugLines": [2],
+        "bugLines": [
+          2
+        ],
         "patches": [
           {
             "id": "p_ok",
