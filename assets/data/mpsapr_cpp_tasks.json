@@ -1,0 +1,1095 @@
+{
+  "version": "1",
+  "cpp_labs": {
+    "dry_run": [
+      {
+        "id": "trace_dijkstra_g2",
+        "title": "Трассировка Дейкстры на несвязном графе g2",
+        "source": "02_graphs_templates.cpp",
+        "code": [
+          "pair<vector<int>, vector<int>> dijkstra(const Mat& g, int start) {",
+          "    int n = (int)g.size();",
+          "    vector<int> dist(n, INF), par(n, -1);",
+          "    vector<bool> used(n, false);",
+          "    dist[start] = 0;",
+          "    for (int step = 0; step < n; ++step) {",
+          "        int v = -1;",
+          "        for (int j = 0; j < n; ++j)",
+          "            if (!used[j] && (v == -1 || dist[j] < dist[v])) v = j;",
+          "        if (v == -1 || dist[v] == INF) break;",
+          "        used[v] = true;",
+          "        for (int u = 0; u < n; ++u)",
+          "            if (g[v][u] > 0 && dist[v] + g[v][u] < dist[u])",
+          "                dist[u] = dist[v] + g[v][u], par[u] = v;",
+          "    }",
+          "    return {dist, par};",
+          "}"
+        ],
+        "inputSummary": "g2 = {{0,1,1,0},{1,0,0,0},{1,0,0,0},{0,0,0,0}}, start = 0, INF = 1e9",
+        "checkpoints": [
+          {
+            "line": 10,
+            "prompt": "Шаг 0 (после start=0): какие значения v и dist на строке 10?",
+            "options": [
+              "v = 0, dist = [0, INF, INF, INF]",
+              "v = 1, dist = [0, 1, 1, INF]",
+              "v = -1, срабатывает break"
+            ],
+            "correctIdx": 0,
+            "vars": { "step": "0", "v": "0", "dist": "[0, INF, INF, INF]" }
+          },
+          {
+            "line": 14,
+            "prompt": "После релаксации из v = 0 какие вершины обновятся?",
+            "options": [
+              "u = 1 и u = 2 (dist = [0, 1, 1, INF])",
+              "только u = 1 (dist = [0, 1, INF, INF])",
+              "все вершины 1, 2, 3"
+            ],
+            "correctIdx": 0,
+            "vars": { "v": "0", "dist": "[0, 1, 1, INF]", "par": "[-1, 0, 0, -1]" }
+          },
+          {
+            "line": 10,
+            "prompt": "Шаг 3 (вершины 0,1,2 посещены): что произойдёт на строке 10?",
+            "options": [
+              "v = 3, dist[3] == INF -> сработает break!",
+              "v = -1 -> продолжит цикл",
+              "dist[3] станет равно 2"
+            ],
+            "correctIdx": 0,
+            "vars": { "step": "3", "v": "3", "dist[v]": "1000000000 (INF)" }
+          }
+        ],
+        "expectedStdout": "dist = {0, 1, 1, 1000000000}, farthestVertex(g2, 3) == -1"
+      },
+      {
+        "id": "trace_dfs_3color",
+        "title": "Трассировка поиска цикла в орграфе (3 цвета)",
+        "source": "02_graphs_templates.cpp",
+        "code": [
+          "bool dfsCycDir(const Mat& g, int v, vector<int>& col) {",
+          "    col[v] = 1;",
+          "    for (int u = 0; u < (int)g.size(); ++u) {",
+          "        if (!g[v][u]) continue;",
+          "        if (col[u] == 1 || (col[u] == 0 && dfsCycDir(g, u, col))) return true;",
+          "    }",
+          "    col[v] = 2;",
+          "    return false;",
+          "}"
+        ],
+        "inputSummary": "DAG: 0->1, 0->2, 1->2 (матрица 3×3)",
+        "checkpoints": [
+          {
+            "line": 2,
+            "prompt": "Зашли в вершину v = 0, затем перешли в 1 -> 2. Какие цвета col при входе в 2?",
+            "options": [
+              "col = [1, 1, 1] (все в текущем стеке)",
+              "col = [2, 1, 1]",
+              "col = [0, 1, 1]"
+            ],
+            "correctIdx": 0,
+            "vars": { "v": "2", "col": "[1, 1, 1]" }
+          },
+          {
+            "line": 7,
+            "prompt": "Из 2 нет исходящих рёбер. Каким станет col[2] при возврате в v = 0?",
+            "options": [
+              "col[2] = 2 (готова), поэтому ребро 0->2 не даст цикл!",
+              "col[2] = 1, поэтому 0->2 вернёт true (ошибка!)",
+              "col[2] = 0"
+            ],
+            "correctIdx": 0,
+            "vars": { "v": "0", "u": "2", "col[2]": "2" }
+          }
+        ],
+        "expectedStdout": "hasCycleDirected(DAG) == false"
+      },
+      {
+        "id": "trace_hoare_partition",
+        "title": "Трассировка Хоара с опорой (l+r+1)/2",
+        "source": "01_sorting_templates.cpp / Вариант_1_Эталон",
+        "code": [
+          "void quickSort(vector<int>& a, int l, int r) {",
+          "    if (l >= r) return;",
+          "    int i = l, j = r, p = a[(l + r + 1) / 2];",
+          "    do {",
+          "        while (a[i] < p) ++i;",
+          "        while (a[j] > p) --j;",
+          "        if (i <= j) swap(a[i++], a[j--]);",
+          "    } while (i <= j);",
+          "    if (l < j) quickSort(a, l, j);",
+          "    if (i < r) quickSort(a, i, r);",
+          "}"
+        ],
+        "inputSummary": "a = {5, 4, 7, 2, 3, 9, 1, 6, 8, 2}, l = 0, r = 9",
+        "checkpoints": [
+          {
+            "line": 3,
+            "prompt": "Чему равны индекс b = (l+r+1)/2 и опора p = a[b]?",
+            "options": [
+              "b = 5, p = 9",
+              "b = 4, p = 3",
+              "b = 5, p = 3"
+            ],
+            "correctIdx": 0,
+            "vars": { "l": "0", "r": "9", "b": "5", "p": "9" }
+          },
+          {
+            "line": 7,
+            "prompt": "После обменов для p = 9 какие рекурсивные вызовы будут выполнены?",
+            "options": [
+              "quickSort(a, 0, 8) (так как i=9, j=8)",
+              "quickSort(a, 0, 4) и quickSort(a, 5, 9)",
+              "quickSort(a, 0, 9)"
+            ],
+            "correctIdx": 0,
+            "vars": { "i": "9", "j": "8", "left": "[0..8]", "right": "нет" }
+          }
+        ],
+        "expectedStdout": "a = {1, 2, 2, 3, 4, 5, 6, 7, 8, 9}"
+      }
+    ],
+    "bug_hunt": [
+      {
+        "id": "bug_dijkstra_j1",
+        "title": "Ловушка 1: Цикл Дейкстры j = 1 из лекции",
+        "source": "Аудит_старых_шпор.md (Лекция 5)",
+        "code": [
+          "dist[start] = 0; used[start] = true;",
+          "for (int step = 1; step < n; ++step) {",
+          "    int w = 0, minD = INF;",
+          "    for (int j = 1; j < n; ++j)",
+          "        if (!used[j] && dist[j] < minD) minD = dist[j], w = j;",
+          "    if (used[w]) break;",
+          "    used[w] = true;",
+          "    for (int u = 0; u < n; ++u)",
+          "        if (g[w][u] > 0 && dist[w] + g[w][u] < dist[u])",
+          "            dist[u] = dist[w] + g[w][u];",
+          "}"
+        ],
+        "bugLines": [4],
+        "patches": [
+          {
+            "id": "p_ok",
+            "label": "Начинать поиск минимума с v = -1 и цикла j = 0; j < n (не пропускать вершину 0)",
+            "isCorrect": true
+          },
+          {
+            "id": "p_bad1",
+            "label": "Заменить used[start] = true на used[0] = true",
+            "isCorrect": false
+          },
+          {
+            "id": "p_bad2",
+            "label": "Сортировать матрицу g перед циклом",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "При start != 0 цикл for (int j = 1; j < n; ++j) навсегда пропускает вершину 0! Если кратчайший путь проходит через 0, ответ неверный."
+      },
+      {
+        "id": "bug_dijkstra_no_v_guard",
+        "title": "Ловушка 2: Отсутствие проверки v == -1 || dist[v] == INF",
+        "source": "Аудит_старых_шпор.md / МПСАПР программы Вар. 3",
+        "code": [
+          "for (int step = 0; step < n; ++step) {",
+          "    int v = -1;",
+          "    for (int j = 0; j < n; ++j)",
+          "        if (!used[j] && (v == -1 || dist[j] < dist[v])) v = j;",
+          "    used[v] = true;",
+          "    for (int u = 0; u < n; ++u)",
+          "        if (g[v][u] > 0 && dist[v] + g[v][u] < dist[u])",
+          "            dist[u] = dist[v] + g[v][u], par[u] = v;",
+          "}"
+        ],
+        "bugLines": [5],
+        "patches": [
+          {
+            "id": "p_ok",
+            "label": "Перед used[v] = true добавить: if (v == -1 || dist[v] == INF) break;",
+            "isCorrect": true
+          },
+          {
+            "id": "p_bad1",
+            "label": "Заменить vector<bool> used на vector<int> used(n, 1)",
+            "isCorrect": false
+          },
+          {
+            "id": "p_bad2",
+            "label": "Уменьшить цикл step до n - 1",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "На несвязном графе (например g2) при недостижимых вершинах dist[v] == INF или v == -1 — без break возможны лишние релаксации и даже UB при обращении к used[-1]."
+      },
+      {
+        "id": "bug_dijkstra_int_max",
+        "title": "Ловушка 3: INF = INT_MAX и переполнение Int32",
+        "source": "Аудит_старых_шпор.md (MSAPR_OTVETY)",
+        "code": [
+          "const int INF = 2147483647; // INT_MAX",
+          "vector<int> dist(n, INF);",
+          "dist[start] = 0;",
+          "for (int step = 0; step < n; ++step) {",
+          "    int v = -1;",
+          "    for (int j = 0; j < n; ++j)",
+          "        if (!used[j] && (v == -1 || dist[j] < dist[v])) v = j;",
+          "    if (v == -1) break;",
+          "    used[v] = true;",
+          "    for (int u = 0; u < n; ++u)",
+          "        if (g[v][u] > 0 && dist[v] + g[v][u] < dist[u])",
+          "            dist[u] = dist[v] + g[v][u];",
+          "}"
+        ],
+        "bugLines": [1, 8, 11],
+        "patches": [
+          {
+            "id": "p_ok",
+            "label": "Взять const int INF = 1000000000 (1e9) и добавить dist[v] == INF в условие break",
+            "isCorrect": true
+          },
+          {
+            "id": "p_bad1",
+            "label": "Использовать short вместо int",
+            "isCorrect": false
+          },
+          {
+            "id": "p_bad2",
+            "label": "Заменить g[v][u] > 0 на g[v][u] >= 0",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "При INF = INT_MAX и отсутствии проверки dist[v] == INF сумма INT_MAX + g[v][u] вызывает знаковое переполнение Int32 (отрицательный результат меньше любого dist[u])!"
+      },
+      {
+        "id": "bug_cycle_parent_dir",
+        "title": "Ловушка 4: Поиск цикла в орграфе через parent вместо 3 цветов",
+        "source": "02_graphs_templates.cpp / МПСАПР программы Вар. 2",
+        "code": [
+          "bool dfsDir(const Mat& g, int v, int p, vector<bool>& vis) {",
+          "    vis[v] = true;",
+          "    for (int u = 0; u < (int)g.size(); ++u) {",
+          "        if (!g[v][u]) continue;",
+          "        if (vis[u] && u != p) return true;",
+          "        if (!vis[u] && dfsDir(g, u, v, vis)) return true;",
+          "    }",
+          "    return false;",
+          "}"
+        ],
+        "bugLines": [1, 5],
+        "patches": [
+          {
+            "id": "p_ok",
+            "label": "Заменить vis+parent на 3 цвета (0 не были, 1 в стеке, 2 готовы) и проверять col[u] == 1",
+            "isCorrect": true
+          },
+          {
+            "id": "p_bad1",
+            "label": "Убрать проверку u != p",
+            "isCorrect": false
+          },
+          {
+            "id": "p_bad2",
+            "label": "Запускать DFS только от вершины 0",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "В ацикличном орграфе (DAG: 0->1, 0->2, 1->2) вершина 2 посещается дважды, но она уже вышла из стека! Метод с parent ложно вернёт цикл (true)."
+      },
+      {
+        "id": "bug_merge_delete_tmp",
+        "title": "Ловушка 5: delete tmp вместо delete[] tmp в MergeSort",
+        "source": "Аудит_старых_шпор.md (MSAPR_OTVETY / Suzdal_ekz)",
+        "code": [
+          "void mergeSort(int* a, int n) {",
+          "    int* tmp = new int[n];",
+          "    for (int k = 1; k < n; k *= 2) {",
+          "        int s = 0;",
+          "        for (int t = 0; t + k < n; t += 2 * k) {",
+          "            /* слияние в tmp[s++] */",
+          "        }",
+          "        for (int i = 0; i < s; ++i) a[i] = tmp[i];",
+          "    }",
+          "    delete tmp;",
+          "}"
+        ],
+        "bugLines": [10],
+        "patches": [
+          {
+            "id": "p_ok",
+            "label": "Использовать vector<int> tmp(n) или delete[] tmp; вместо delete tmp;",
+            "isCorrect": true
+          },
+          {
+            "id": "p_bad1",
+            "label": "Вызвать free(tmp)",
+            "isCorrect": false
+          },
+          {
+            "id": "p_bad2",
+            "label": "Убрать delete совсем",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "Память выделена через new int[n], поэтому delete tmp — неопределённое поведение (UB). Лучшее решение на C++17 — vector<int> tmp(n)."
+      },
+      {
+        "id": "bug_missing_n_guard",
+        "title": "Ловушка 6: Отсутствие проверки n < 2 / n < 3 и переполнение int",
+        "source": "01_sorting_templates.cpp / МПСАПР программы",
+        "code": [
+          "bool isArithmeticProgression(vector<int> a) {",
+          "    shellSort(a);",
+          "    int d = a[1] - a[0];",
+          "    for (size_t i = 2; i < a.size(); ++i)",
+          "        if (a[i] - a[i - 1] != d) return false;",
+          "    return true;",
+          "}"
+        ],
+        "bugLines": [2, 3, 5],
+        "patches": [
+          {
+            "id": "p_ok",
+            "label": "Добавить if (a.size() < 2) return true; и вычислять разность в long long",
+            "isCorrect": true
+          },
+          {
+            "id": "p_bad1",
+            "label": "Заменить shellSort(a) на bubbleSort",
+            "isCorrect": false
+          },
+          {
+            "id": "p_bad2",
+            "label": "Возвращать false при a.size() < 2",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "При n=0 или n=1 обращение к a[1] и a[0] даёт выход за границы (segfault), а при a={-1, INT_MAX} вычитание в int переполняется — нужен long long!"
+      },
+      {
+        "id": "bug_edge_list_1based",
+        "title": "Ловушка 7: Индексация 1..n vs 0..n-1 при чтении списка рёбер",
+        "source": "README_и_задания_лаб_4_5_6.md",
+        "code": [
+          "int n, m; cin >> n >> m;",
+          "Mat g(n, vector<int>(n, 0));",
+          "for (int e = 0; e < m; ++e) {",
+          "    int u, v; cin >> u >> v;",
+          "    g[u][v] = 1;",
+          "}"
+        ],
+        "bugLines": [5],
+        "patches": [
+          {
+            "id": "p_ok",
+            "label": "Сдвинуть индексы: --u; --v; перед g[u][v] = 1 (и g[v][u] = 1 для неорграфа)",
+            "isCorrect": true
+          },
+          {
+            "id": "p_bad1",
+            "label": "Создать матрицу размера (n-1)x(n-1)",
+            "isCorrect": false
+          },
+          {
+            "id": "p_bad2",
+            "label": "Начинать цикл e с 1",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "В задачах ЛР 4 со списком рёбер вершины во входном потоке нумеруются 1..n. Без вычитания 1 запись в g[n][...] выйдет за границы вектора!"
+      },
+      {
+        "id": "bug_shell_h_and_floyd",
+        "title": "Ловушка 8: Шелл h = (l + r)/2 и неинициализированный Флойд",
+        "source": "Аудит_старых_шпор.md (Suzdal_ekz №12, Вар. 4 №7)",
+        "code": [
+          "void shellSort(vector<int>& a) {",
+          "    int n = (int)a.size();",
+          "    for (int h = (0 + n - 1) / 2; h > 0; h /= 2)",
+          "        for (int i = 0; i < n - h; ++i)",
+          "            for (int j = i; j >= 0 && a[j] > a[j + h]; j -= h)",
+          "                swap(a[j], a[j + h]);",
+          "}"
+        ],
+        "bugLines": [3],
+        "patches": [
+          {
+            "id": "p_ok",
+            "label": "В Шелле писать h = n / 2 (а не (l+r)/2 = 4 при n=10); во Флойде заменять нули вне диагонали на INF",
+            "isCorrect": true
+          },
+          {
+            "id": "p_bad1",
+            "label": "Менять h /= 2 на h -= 1",
+            "isCorrect": false
+          },
+          {
+            "id": "p_bad2",
+            "label": "Делить h на 3 на первом шаге",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "В методичке МПСАПР шаг Шелла начинается строго с n / 2 (при n=10 это 5, а не 4!). А во Флойде отсутствие ребра (0 в матрице смежности при i != j) обязательно нужно заменить на INF перед тройным циклом."
+      }
+    ],
+    "gap_fill": [
+      {
+        "id": "gap_dijkstra_relax",
+        "title": "Защищённый Дейкстра: выбор вершины, break и INF",
+        "source": "02_graphs_templates.cpp",
+        "kind": "gap_fill",
+        "codeBefore": [
+          "const int INF = /* __GAP_1__ */;",
+          "for (int step = 0; step < n; ++step) {",
+          "    int v = -1;",
+          "    /* __GAP_2__ */",
+          "    /* __GAP_3__ */",
+          "    used[v] = true;",
+          "    for (int u = 0; u < n; ++u)",
+          "        if (g[v][u] > 0 && dist[v] + g[v][u] < dist[u])",
+          "            dist[u] = dist[v] + g[v][u], par[u] = v;",
+          "}"
+        ],
+        "variants": [
+          {
+            "id": "correct",
+            "label": "INF = 1000000000; цикл j=0..n-1; if (v == -1 || dist[v] == INF) break;",
+            "snippet": "INF=1e9 | for(j=0..n-1) | if(v==-1 || dist[v]==INF) break;"
+          },
+          {
+            "id": "int_max_overflow",
+            "label": "INF = INT_MAX (2147483647); цикл j=0..n-1; только if (v == -1) break;",
+            "snippet": "INF=INT_MAX | без проверки dist[v]==INF"
+          },
+          {
+            "id": "no_v_guard",
+            "label": "INF = 1000000000; цикл j=0..n-1; без проверки v == -1 / dist[v] == INF",
+            "snippet": "INF=1e9 | без break при недостижимости"
+          },
+          {
+            "id": "lecture_j1",
+            "label": "Лекционный вариант: цикл j=1..n-1 с w=0 и used[start]=true",
+            "snippet": "for (int j = 1; j < n; ++j)"
+          }
+        ],
+        "correctVariantId": "correct"
+      },
+      {
+        "id": "gap_directed_cycle",
+        "title": "Проверка цикла в ориентированном графе (Parsons / выбор)",
+        "source": "02_graphs_templates.cpp",
+        "kind": "parsons",
+        "codeBefore": [
+          "bool dfsCycDir(const Mat& g, int v, vector<int>& col) {",
+          "    /* Выберите корректную логику раскраски и выхода: */",
+          "}"
+        ],
+        "parsonsBlocks": [
+          "col[v] = 1;",
+          "for (int u = 0; u < (int)g.size(); ++u) {",
+          "    if (!g[v][u]) continue;",
+          "    if (col[u] == 1 || (col[u] == 0 && dfsCycDir(g, u, col))) return true;",
+          "}",
+          "col[v] = 2; return false;"
+        ],
+        "variants": [
+          {
+            "id": "three_colors",
+            "label": "3 цвета: col[v]=1 -> обход (col[u]==1 || dfs(u)) -> col[v]=2",
+            "snippet": "0 (не были) / 1 (в стеке) / 2 (готовы)"
+          },
+          {
+            "id": "parent_bug",
+            "label": "Метод для неорграфа: vis[v]=true; if (vis[u] && u != p) return true;",
+            "snippet": "boolean vis + parent p"
+          }
+        ],
+        "correctVariantId": "three_colors"
+      },
+      {
+        "id": "gap_edge_list_1based",
+        "title": "ЛР 4: Чтение списка рёбер (1..n → 0..n-1)",
+        "source": "README_и_задания_лаб_4_5_6.md",
+        "kind": "gap_fill",
+        "codeBefore": [
+          "for (int e = 0; e < m; ++e) {",
+          "    int u, v, w; cin >> u >> v >> w;",
+          "    /* __GAP__ */",
+          "}"
+        ],
+        "variants": [
+          {
+            "id": "correct_minus_1",
+            "label": "--u; --v; g[u][v] = w; (и g[v][u] = w для неорграфа)",
+            "snippet": "Пересчёт 1..n -> 0..n-1"
+          },
+          {
+            "id": "no_shift_bug",
+            "label": "g[u][v] = w; без уменьшения на 1",
+            "snippet": "Прямая индексация 1..n"
+          }
+        ],
+        "correctVariantId": "correct_minus_1"
+      },
+      {
+        "id": "gap_sorting_progression",
+        "title": "Арифметическая прогрессия (границы n<2 и long long)",
+        "source": "01_sorting_templates.cpp",
+        "kind": "gap_fill",
+        "codeBefore": [
+          "bool isArithmeticProgression(vector<int> a) {",
+          "    /* __GAP_GUARD__ */",
+          "    shellSort(a);",
+          "    /* __GAP_DIFF__ */",
+          "    for (size_t i = 2; i < a.size(); ++i)",
+          "        if (/* __GAP_CMP__ */) return false;",
+          "    return true;",
+          "}"
+        ],
+        "variants": [
+          {
+            "id": "correct",
+            "label": "if (a.size() < 2) return true; и разность (long long)a[i] - a[i-1]",
+            "snippet": "Защита n<2 + 64-битная разность"
+          },
+          {
+            "id": "int32_overflow",
+            "label": "if (a.size() < 2) return true; но разность в обычном int (a[1] - a[0])",
+            "snippet": "int d = a[1] - a[0]; // риск переполнения INT_MAX - (-1)"
+          },
+          {
+            "id": "no_guard",
+            "label": "Без проверки a.size() < 2; int d = a[1] - a[0];",
+            "snippet": "Без guard на n=0/1"
+          }
+        ],
+        "correctVariantId": "correct"
+      },
+      {
+        "id": "gap_sorting_fibonacci",
+        "title": "Числа Фибоначчи в неупорядоченном массиве",
+        "source": "01_sorting_templates.cpp",
+        "kind": "gap_fill",
+        "codeBefore": [
+          "bool isFibonacciSequence(vector<int> a) {",
+          "    /* __GAP__ */",
+          "}"
+        ],
+        "variants": [
+          {
+            "id": "correct",
+            "label": "if (a.size() < 3) return false; quickSort(a); сравнение в (long long)a[i-1] + a[i-2]",
+            "snippet": "n<3 -> false + сортировка + long long"
+          },
+          {
+            "id": "int32_overflow",
+            "label": "if (a.size() < 3) return false; quickSort(a); но сумма в int (a[i-1] + a[i-2])",
+            "snippet": "Переполнение при INT_MAX"
+          },
+          {
+            "id": "no_guard",
+            "label": "Забыта проверка n < 3 (возвращает true для {1,2})",
+            "snippet": "n<3 -> true (баг)"
+          },
+          {
+            "id": "no_sort",
+            "label": "Пропущен вызов quickSort(a) перед циклом",
+            "snippet": "Без предварительной сортировки"
+          }
+        ],
+        "correctVariantId": "correct"
+      },
+      {
+        "id": "gap_shell_quicksort",
+        "title": "Сортировки Шелла и Хоара: шаг h=n/2 и защита n=0",
+        "source": "01_sorting_templates.cpp",
+        "kind": "gap_fill",
+        "codeBefore": [
+          "void shellSort(vector<int>& a) { /* шаг h */ }",
+          "void quickSort(vector<int>& a) { /* запуск для [0..n-1] */ }"
+        ],
+        "variants": [
+          {
+            "id": "correct",
+            "label": "h = n / 2; h /= 2 и if (a.size() > 1) quickSort(a, 0, n - 1);",
+            "snippet": "Канонический Шелл + защита от пустого вектора"
+          },
+          {
+            "id": "bad_shell_half",
+            "label": "h = (0 + n - 1) / 2; (вместо n / 2)",
+            "snippet": "Ловушка из шпор (h=4 вместо 5 при n=10)"
+          },
+          {
+            "id": "no_empty_guard",
+            "label": "Вызов quickSort(a, 0, (int)a.size() - 1) без проверки n>1",
+            "snippet": "Для if (l >= r) return в цикле всё ок, но прямое обращение к a[0] опасно"
+          }
+        ],
+        "correctVariantId": "correct"
+      },
+      {
+        "id": "gap_floyd_init",
+        "title": "Инициализация матрицы в алгоритме Флойда",
+        "source": "02_graphs_templates.cpp",
+        "kind": "gap_fill",
+        "codeBefore": [
+          "for (int i = 0; i < n; ++i)",
+          "    for (int j = 0; j < n; ++j)",
+          "        d[i][j] = /* __GAP__ */;"
+        ],
+        "variants": [
+          {
+            "id": "correct",
+            "label": "(i == j) ? 0 : (g[i][j] ? g[i][j] : INF) с INF=1e9 и защитой d[i][k] < INF",
+            "snippet": "Полная инициализация + INF=1e9"
+          },
+          {
+            "id": "uninit_matrix",
+            "label": "d = g; (оставить 0 вместо INF для отсутствующих рёбер)",
+            "snippet": "Нули приравниваются к нулевому пути!"
+          },
+          {
+            "id": "int32_overflow",
+            "label": "INF = INT_MAX и без проверки d[i][k] < INF",
+            "snippet": "Переполнение INT_MAX + INT_MAX"
+          }
+        ],
+        "correctVariantId": "correct"
+      },
+      {
+        "id": "gap_lab6_segments",
+        "title": "ЛР 6 (Задача 3): Максимальное число слоёв отрезков (n log n)",
+        "source": "README_и_задания_лаб_4_5_6.md",
+        "kind": "gap_fill",
+        "codeBefore": [
+          "// События: левый конец (x, +1), правый конец (x, -1)",
+          "// При одинаковом x какой конец должен идти раньше?"
+        ],
+        "variants": [
+          {
+            "id": "left_before_right",
+            "label": "Левый конец (+1) раньше правого (-1) в той же точке x",
+            "snippet": "Примыкающие отрезки [1,3] и [3,5] дают 2 слоя в точке 3"
+          },
+          {
+            "id": "right_before_left",
+            "label": "Правый конец (-1) раньше левого (+1) в той же точке x",
+            "snippet": "Отрезки [1,3] и [3,5] ошибочно дадут 1 слой"
+          }
+        ],
+        "correctVariantId": "left_before_right"
+      }
+    ],
+    "templates": [
+      {
+        "id": "tpl_sorting",
+        "title": "01_sorting_templates.cpp — Шелл, Хоар, Слияние и 5 проверок",
+        "source": "01_sorting_templates.cpp",
+        "code": [
+          "void shellSort(vector<int>& a) {",
+          "    int n = (int)a.size();",
+          "    for (int h = n / 2; h > 0; h /= 2)",
+          "        for (int i = 0; i < n - h; ++i)",
+          "            for (int j = i; j >= 0 && a[j] > a[j + h]; j -= h)",
+          "                swap(a[j], a[j + h]);",
+          "}",
+          "void quickSort(vector<int>& a, int l, int r) {",
+          "    if (l >= r) return;",
+          "    int i = l, j = r, p = a[(l + r + 1) / 2];",
+          "    do { while (a[i] < p) ++i; while (a[j] > p) --j; if (i <= j) swap(a[i++], a[j--]); } while (i <= j);",
+          "    if (l < j) quickSort(a, l, j); if (i < r) quickSort(a, i, r);",
+          "}"
+        ],
+        "notes": [
+          "В quickSort p = a[(l + r + 1) / 2] — копия по значению, не ссылка!",
+          "В isArithmeticProgression и isFibonacciSequence используйте long long для разности/суммы.",
+          "ЛР 6: при сортировке событий отрезков [A, B] левый конец (+1) ставится меньше правого (-1) при равных x; для 0/1/2 — 3 указателя за O(n)."
+        ]
+      },
+      {
+        "id": "tpl_graphs",
+        "title": "02_graphs_templates.cpp — BFS, DFS, циклы, Дейкстра, Флойд",
+        "source": "02_graphs_templates.cpp",
+        "code": [
+          "const int INF = 1000000000;",
+          "// Неорграф: vis[u] && u != p",
+          "// Орграф:   col[u] == 1 || (col[u] == 0 && dfsCycDir(g, u, col))",
+          "// Дейкстра: if (v == -1 || dist[v] == INF) break;",
+          "// Флойд:    d[i][j] = (i == j) ? 0 : (g[i][j] ? g[i][j] : INF);"
+        ],
+        "notes": [
+          "Никогда не используйте INT_MAX для INF: при сложении возникнет знаковое переполнение.",
+          "Если граф задан списком рёбер (1..n), делайте --u; --v; перед записью в матрицу 0..n-1.",
+          "Медиана графа (ЛР 4) — вершина с минимальной суммой расстояний из матрицы Флойда; диаметр — максимум конечных d[i][j]."
+        ]
+      }
+    ]
+  },
+  "cpp_bst": {
+    "dry_run": [
+      {
+        "id": "trace_bst_numeric",
+        "title": "Трассировка числового BST: вставка, глубина и удаление",
+        "source": "03_bst_templates.cpp",
+        "code": [
+          "Node* deleteMin(Node* r) {",
+          "    if (!r) return nullptr;",
+          "    if (!r->left) { Node* t = r->right; delete r; return t; }",
+          "    r->left = deleteMin(r->left);",
+          "    return r;",
+          "}",
+          "Node* deleteNode(Node* r, int key) {",
+          "    if (!r) return nullptr;",
+          "    if (key < r->key) r->left = deleteNode(r->left, key);",
+          "    else if (key > r->key) r->right = deleteNode(r->right, key);",
+          "    else if (!r->left) { Node* t = r->right; delete r; return t; }",
+          "    else if (!r->right) { Node* t = r->left; delete r; return t; }",
+          "    else { r->key = findMin(r->right)->key; r->right = deleteNode(r->right, r->key); }",
+          "    return r;",
+          "}"
+        ],
+        "inputSummary": "Вставлены {5, 7, 3, 8, 4, 6, 1, 5} (дубль 5 игнорируется)",
+        "checkpoints": [
+          {
+            "line": 3,
+            "prompt": "До вызова deleteMin(r): какой nodeDepth(r, 6) и nodeDepth(r, 9)?",
+            "options": [
+              "nodeDepth(6) == 2, nodeDepth(9) == -1",
+              "nodeDepth(6) == 3, nodeDepth(9) == 0",
+              "nodeDepth(6) == 2, nodeDepth(9) == 3"
+            ],
+            "correctIdx": 0,
+            "vars": { "treeHeight": "3", "sumTree": "34", "inorder": "[1,3,4,5,6,7,8]" }
+          },
+          {
+            "line": 13,
+            "prompt": "После r = deleteMin(r) вызываем r = deleteNode(r, 5). Каким станет новый корень?",
+            "options": [
+              "6 (минимум правого поддерева 7->6)",
+              "4 (максимум левого поддерева)",
+              "7 (правый потомок)"
+            ],
+            "correctIdx": 0,
+            "vars": { "min(r->right)": "6", "r->key": "6" }
+          }
+        ],
+        "expectedStdout": "После deleteMin, deleteNode(5), deleteNode(3): inorder = {4, 6, 7, 8}"
+      },
+      {
+        "id": "trace_bst_word",
+        "title": "Трассировка строкового WordNode",
+        "source": "03_bst_templates.cpp",
+        "code": [
+          "WordNode* insertWord(WordNode* r, const string& w) {",
+          "    if (!r) return new WordNode(w);",
+          "    if (w < r->word) r->left = insertWord(r->left, w);",
+          "    else if (w > r->word) r->right = insertWord(r->right, w);",
+          "    else ++r->count;",
+          "    return r;",
+          "}"
+        ],
+        "inputSummary": "Слова: {\"cat\", \"dog\", \"algorithm\", \"cat\", \"tree\", \"cat\", \"dog\"}",
+        "checkpoints": [
+          {
+            "line": 5,
+            "prompt": "Что вернут countWord(wr, \"cat\"), countWord(wr, \"x\") и mostFreqWord?",
+            "options": [
+              "count(\"cat\")=3, count(\"x\")=0, mostFreq=(\"cat\", 3)",
+              "count(\"cat\")=1, count(\"x\")=-1, mostFreq=(\"algorithm\", 1)",
+              "count(\"cat\")=3, count(\"x\")=0, mostFreq=(\"dog\", 2)"
+            ],
+            "correctIdx": 0,
+            "vars": { "longestWord": "\"algorithm\"", "mostFreq": "\"cat\" (3)" }
+          }
+        ],
+        "expectedStdout": "count(cat)=3, count(x)=0, longest=algorithm, mostFreq=cat:3"
+      }
+    ],
+    "bug_hunt": [
+      {
+        "id": "bug_bst_delete_min_return",
+        "title": "Ловушка BST 1: Потеря возвращаемого значения deleteMin(root)",
+        "source": "03_bst_templates.cpp / README_и_задания_лаб_4_5_6.md",
+        "code": [
+          "Node* r = nullptr;",
+          "r = insertInt(r, 42);",
+          "deleteMin(r);",
+          "inorder(r, out);"
+        ],
+        "bugLines": [3],
+        "patches": [
+          {
+            "id": "p_ok",
+            "label": "Присвоить результат: r = deleteMin(r); (при удалении корня указатель меняется!)",
+            "isCorrect": true
+          },
+          {
+            "id": "p_bad1",
+            "label": "Вызвать deleteMin(r->left)",
+            "isCorrect": false
+          },
+          {
+            "id": "p_bad2",
+            "label": "Убрать delete r; внутри deleteMin",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "Если удаляется сам корень (например дерево из 1 узла {42} или без левого поддерева), deleteMin удаляет старый узел и возвращает новый корень. Без r = deleteMin(r) переменная r становится висячим указателем!"
+      },
+      {
+        "id": "bug_bst_forget_delete",
+        "title": "Ловушка BST 2: Утечка памяти и пропуск присваивания r->right",
+        "source": "03_bst_templates.cpp",
+        "code": [
+          "Node* deleteNode(Node* r, int key) {",
+          "    if (!r) return nullptr;",
+          "    if (key < r->key) r->left = deleteNode(r->left, key);",
+          "    else if (key > r->key) r->right = deleteNode(r->right, key);",
+          "    else if (!r->left) { return r->right; }",
+          "    else if (!r->right) { return r->left; }",
+          "    else { r->key = findMin(r->right)->key; deleteNode(r->right, r->key); }",
+          "    return r;",
+          "}"
+        ],
+        "bugLines": [5, 6, 7],
+        "patches": [
+          {
+            "id": "p_ok",
+            "label": "Сохранить потомка, вызвать delete r; и записать r->right = deleteNode(r->right, r->key);",
+            "isCorrect": true
+          },
+          {
+            "id": "p_bad1",
+            "label": "Искать минимум в r->left вместо r->right",
+            "isCorrect": false
+          },
+          {
+            "id": "p_bad2",
+            "label": "Заменить findMin на treeHeight",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "1) В ветках с 0/1 потомком забыт delete r; (утечка). 2) В ветке с 2 потомками без r->right = ... обнулится/зависнет указатель на правого ребёнка при удалении непосредственного наследника!"
+      },
+      {
+        "id": "bug_bst_bsearch_trap",
+        "title": "Ловушка BST 3: Бинарный поиск по массиву и опечатка 1l из шпор",
+        "source": "Аудит_старых_шпор.md (Suzdal_ekz №17)",
+        "code": [
+          "Node* search(Node* r, int x) {",
+          "    int l = 0, hi = 10;",
+          "    while (l <= hi) {",
+          "        int m = (1l + hi) / 2;",
+          "        if (a[m] == x) return &a[m];",
+          "        else l = m;",
+          "    }",
+          "}"
+        ],
+        "bugLines": [2, 4, 6],
+        "patches": [
+          {
+            "id": "p_ok",
+            "label": "Заменить на итерацию по указателям BST: while (r && r->key != x) r = (x < r->key) ? r->left : r->right;",
+            "isCorrect": true
+          },
+          {
+            "id": "p_bad1",
+            "label": "Заменить 1l на l, но оставить else l = m",
+            "isCorrect": false
+          },
+          {
+            "id": "p_bad2",
+            "label": "Вернуть nullptr в начале",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "В старых шпорах №17(1) вместо поиска по дереву BST вставлен сломанный бинарный поиск по массиву с опечаткой 1l (единица + L) и зацикливанием l = m."
+      },
+      {
+        "id": "bug_bst_node_depth_null",
+        "title": "Ловушка BST 4: Отсутствующий ключ в nodeDepth (должен возвращать -1)",
+        "source": "README_и_задания_лаб_4_5_6.md (ЛР 5 Вар. 9)",
+        "code": [
+          "int nodeDepth(Node* r, int x, int d = 0) {",
+          "    if (!r) return 0;",
+          "    if (x == r->key) return d;",
+          "    return nodeDepth(x < r->key ? r->left : r->right, x, d + 1);",
+          "}"
+        ],
+        "bugLines": [2],
+        "patches": [
+          {
+            "id": "p_ok",
+            "label": "При !r возвращать -1 (а не 0 — 0 означает корень дерева!)",
+            "isCorrect": true
+          },
+          {
+            "id": "p_bad1",
+            "label": "Начинать d = 1 вместо d = 0",
+            "isCorrect": false
+          },
+          {
+            "id": "p_bad2",
+            "label": "Спускаться в оба поддерева сразу",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "По заданию варианта 9 ЛР 5 глубина корня равна 0, а если элемента нет в дереве — функция обязана вернуть -1."
+      }
+    ],
+    "gap_fill": [
+      {
+        "id": "gap_bst_delete_node",
+        "title": "Удаление узла с 0/1/2 потомками и deleteMin",
+        "source": "03_bst_templates.cpp",
+        "kind": "parsons",
+        "codeBefore": [
+          "Node* deleteNode(Node* r, int key) {",
+          "    if (!r) return nullptr;",
+          "    if (key < r->key) r->left = deleteNode(r->left, key);",
+          "    else if (key > r->key) r->right = deleteNode(r->right, key);",
+          "    /* __GAP_DELETE_CASE__ */",
+          "    return r;",
+          "}"
+        ],
+        "parsonsBlocks": [
+          "else if (!r->left) { Node* t = r->right; delete r; return t; }",
+          "else if (!r->right) { Node* t = r->left; delete r; return t; }",
+          "else { r->key = findMin(r->right)->key; r->right = deleteNode(r->right, r->key); }"
+        ],
+        "variants": [
+          {
+            "id": "correct",
+            "label": "delete r при 0/1 потомке; при 2 потомках замена на min(right) и r->right = deleteNode(r->right, r->key)",
+            "snippet": "Корректный deleteNode + освобождение памяти"
+          },
+          {
+            "id": "forget_right_reassign",
+            "label": "Забыть r->right = перед deleteNode(r->right, r->key)",
+            "snippet": "Остаётся дубль ключа / висячий указатель!"
+          }
+        ],
+        "correctVariantId": "correct"
+      },
+      {
+        "id": "gap_bst_word_freq",
+        "title": "ЛР 5 (Вар. 3–5): Подсчёт частоты слов в WordNode",
+        "source": "03_bst_templates.cpp",
+        "kind": "gap_fill",
+        "codeBefore": [
+          "WordNode* insertWord(WordNode* r, const string& w) {",
+          "    if (!r) return new WordNode(w);",
+          "    if (w < r->word) r->left = insertWord(r->left, w);",
+          "    else if (w > r->word) r->right = insertWord(r->right, w);",
+          "    else /* __GAP__ */;",
+          "    return r;",
+          "}"
+        ],
+        "variants": [
+          {
+            "id": "correct",
+            "label": "++r->count; (при повторе слова увеличиваем счётчик)",
+            "snippet": "Корректный подсчёт частоты вхождений"
+          },
+          {
+            "id": "missing_dup_inc",
+            "label": "Ничего не делать при w == r->word",
+            "snippet": "Все слова останутся с count = 1"
+          }
+        ],
+        "correctVariantId": "correct"
+      },
+      {
+        "id": "gap_bst_level_bfs",
+        "title": "Поуровневый обход BST через queue<Node*>",
+        "source": "README_и_задания_лаб_4_5_6.md (ЛР 5 Вар. 12, 14)",
+        "kind": "gap_fill",
+        "codeBefore": [
+          "queue<Node*> q; if (r) q.push(r);",
+          "while (!q.empty()) {",
+          "    int sz = (int)q.size();",
+          "    for (int i = 0; i < sz; ++i) {",
+          "        Node* cur = q.front(); q.pop();",
+          "        /* __GAP__ */",
+          "    }",
+          "}"
+        ],
+        "variants": [
+          {
+            "id": "correct",
+            "label": "if (cur->left) q.push(cur->left); if (cur->right) q.push(cur->right);",
+            "snippet": "Добавление левого и правого потомков текущего уровня"
+          },
+          {
+            "id": "missing_queue_push",
+            "label": "Не добавлять потомков cur в очередь",
+            "snippet": "Обойдётся только корень!"
+          }
+        ],
+        "correctVariantId": "correct"
+      },
+      {
+        "id": "gap_bst_lab5_variants",
+        "title": "ЛР 5 (Вар. 12 и 14): Удаление уровня k и замена min на среднее",
+        "source": "README_и_задания_лаб_4_5_6.md",
+        "kind": "gap_fill",
+        "codeBefore": [
+          "// Корень имеет уровень 0. Поуровневый BFS собирает узлы каждого уровня.",
+          "// Вар. 12: собрать слова уровня k и удалить через deleteWordNode.",
+          "// Вар. 14: найти min и среднее на уровне."
+        ],
+        "variants": [
+          {
+            "id": "correct",
+            "label": "Уровень корня = 0; для Вар. 12 удаляем собранные слова уровня k по одному",
+            "snippet": "Корень = уровень 0, сбор в вектор + удаление"
+          },
+          {
+            "id": "wrong_level_base",
+            "label": "Считать уровень корня = 1 (сдвиг k)",
+            "snippet": "Удалит не тот уровень!"
+          }
+        ],
+        "correctVariantId": "correct"
+      }
+    ],
+    "templates": [
+      {
+        "id": "tpl_bst_numeric",
+        "title": "03_bst_templates.cpp — Числовое BST и операции",
+        "source": "03_bst_templates.cpp",
+        "code": [
+          "struct Node { int key; Node *left=nullptr, *right=nullptr; };",
+          "int treeHeight(Node* r) { return r ? 1 + max(treeHeight(r->left), treeHeight(r->right)) : 0; }",
+          "int nodeDepth(Node* r, int x, int d = 0) {",
+          "    if (!r) return -1;",
+          "    if (x == r->key) return d;",
+          "    return nodeDepth(x < r->key ? r->left : r->right, x, d + 1);",
+          "}"
+        ],
+        "notes": [
+          "Высота пустого дерева = 0, глубина корня = 0, отсутствующий ключ в nodeDepth -> -1.",
+          "Обязательно присваивайте возвращаемое значение: r = insertInt(r, x); r = deleteMin(r); r = deleteNode(r, key);",
+          "Не забывайте освобождать память: freeTree(r)."
+        ]
+      },
+      {
+        "id": "tpl_bst_word_and_lab5",
+        "title": "WordNode и варианты 1–15 Лабораторной №5",
+        "source": "03_bst_templates.cpp / README_и_задания_лаб_4_5_6.md",
+        "code": [
+          "struct WordNode { string word; int count=1; WordNode *left=nullptr, *right=nullptr; };",
+          "// Вар. 1: удалить буквы с частотой > 1 (собрать в vector, затем deleteNode)",
+          "// Вар. 3-5, 10: WordNode с count; удаление самого частого / самого длинного слова",
+          "// Вар. 6-9, 11: deleteMin, min+max, treeHeight, nodeDepth(-1), sumTree",
+          "// Вар. 12-15: BFS queue по уровням (удаление уровня k, замена min на среднее), нумерация preorder"
+        ],
+        "notes": [
+          "Групповые удаления (Вар. 1, 12) нельзя делать прямо внутри обхода по указателям — сначала соберите ключи в vector<>, затем удаляйте.",
+          "Прямой обход (preorder): корень -> левый -> правый; симметричный (inorder) даёт отсортированную последовательность."
+        ]
+      }
+    ]
+  }
+}

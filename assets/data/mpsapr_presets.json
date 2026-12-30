@@ -1,0 +1,505 @@
+{
+  "version": "1",
+  "complexity": [
+    {
+      "id": "preset_att1_var1",
+      "title": "Аттестация 1 • Вариант 1",
+      "source": "Атт1_Вар1.jpg / Шпаргалка_Часть_1.md",
+      "pseudocode": [
+        "1. for (i = 1; i <= n*n - 1; i++)",
+        "2.   for (j = i + 1; j <= n - 1; j++)",
+        "3.     if (a[i] == b[j]) break;"
+      ],
+      "flowchartNodes": [
+        { "id": "start", "type": "start", "label": "Начало", "next": "l1" },
+        { "id": "l1", "type": "loop", "label": "i = 1; i ≤ n²−1; i++", "next": "l2" },
+        { "id": "l2", "type": "loop", "label": "j = i+1; j ≤ n−1; j++", "next": "c1" },
+        { "id": "c1", "type": "cond", "label": "a[i] == b[j]?", "yes": "l1", "no": "l2" },
+        { "id": "end", "type": "end", "label": "Конец" }
+      ],
+      "operators": [
+        {
+          "id": 1,
+          "label": "Цикл i = 1..n²−1",
+          "countExpr": "n² − 1",
+          "options": ["n² − 1", "n − 1", "n²", "n log₂ n"]
+        },
+        {
+          "id": 2,
+          "label": "Внутр. цикл j (активен при i < n−1)",
+          "countExpr": "(n − 1)(n − 2) / 2",
+          "options": ["(n − 1)(n − 2) / 2", "n²(n − 1) / 2", "n³ / 2", "n − 1"]
+        },
+        {
+          "id": 3,
+          "label": "Проверка a[i] == b[j] (худш.)",
+          "countExpr": "(n − 1)(n − 2) / 2",
+          "options": ["(n − 1)(n − 2) / 2", "n³", "1", "n² · log₂ n"]
+        }
+      ],
+      "worst": "n^2",
+      "avg": "n^2",
+      "best": "n^2",
+      "explanation": "Внутренний цикл j = i+1..n−1 выполняется только при i < n−1 (итого (n−1)(n−2)/2 раз), а внешний цикл всё равно делает n²−1 холостых итераций. Поэтому во всех трёх случаях Θ(n²)."
+    },
+    {
+      "id": "preset_att1_var2",
+      "title": "Аттестация 1 и Билет 2025/26 • Вариант 2",
+      "source": "Билеты_2025_26.docx / Шпаргалка_Часть_1.md",
+      "pseudocode": [
+        "1. for (i = n / 2; i <= n; i++)",
+        "2.   for (j = 1; j <= n; j *= 2)",
+        "3.     for (k = 1; k <= n; k *= 2)",
+        "4.       if (a[j] == b[k]) break;"
+      ],
+      "flowchartNodes": [
+        { "id": "start", "type": "start", "label": "Начало", "next": "l1" },
+        { "id": "l1", "type": "loop", "label": "i = n/2; i ≤ n; i++", "next": "l2" },
+        { "id": "l2", "type": "loop", "label": "j = 1; j ≤ n; j *= 2", "next": "l3" },
+        { "id": "l3", "type": "loop", "label": "k = 1; k ≤ n; k *= 2", "next": "c1" },
+        { "id": "c1", "type": "cond", "label": "a[j] == b[k]?", "yes": "l2", "no": "l3" },
+        { "id": "end", "type": "end", "label": "Конец" }
+      ],
+      "operators": [
+        {
+          "id": 1,
+          "label": "Внешний цикл i = n/2..n",
+          "countExpr": "n / 2 + 1",
+          "options": ["n / 2 + 1", "n", "log₂ n", "n²"]
+        },
+        {
+          "id": 2,
+          "label": "Цикл j *= 2 (на 1 итер. i)",
+          "countExpr": "log₂ n",
+          "options": ["log₂ n", "n", "n / 2", "2^n"]
+        },
+        {
+          "id": 3,
+          "label": "Цикл k *= 2 (худш./сред./лучш.)",
+          "countExpr": "log₂ n / (log₂ n)/2 / 1",
+          "options": ["log₂ n / (log₂ n)/2 / 1", "n / n/2 / 1", "1 / 1 / 1", "log₂ n / 1 / 1"]
+        }
+      ],
+      "worst": "n log^2 n",
+      "avg": "n log^2 n",
+      "best": "n log n",
+      "explanation": "В худшем и среднем случаях: (n/2)·log₂n·log₂n = Θ(n log² n). В лучшем случае break срабатывает на 1-м шаге k, но внешние циклы i (n/2) и j (log₂ n) продолжают работать → O(n log n), а не O(1)!"
+    },
+    {
+      "id": "preset_att1_var3",
+      "title": "Аттестация 1 и Билет 2025/26 • Вариант 3",
+      "source": "Билеты_2025_26.docx / Шпаргалка_Часть_1.md",
+      "pseudocode": [
+        "1. for (i = n / 2; i <= n; i++)",
+        "2.   for (j = 1; j + n / 2 <= n; j++)",
+        "3.     for (k = 1; k <= n; k *= 2)",
+        "4.       if (a[j] == b[k]) break;"
+      ],
+      "flowchartNodes": [
+        { "id": "start", "type": "start", "label": "Начало", "next": "l1" },
+        { "id": "l1", "type": "loop", "label": "i = n/2; i ≤ n; i++", "next": "l2" },
+        { "id": "l2", "type": "loop", "label": "j = 1; j + n/2 ≤ n; j++", "next": "l3" },
+        { "id": "l3", "type": "loop", "label": "k = 1; k ≤ n; k *= 2", "next": "c1" },
+        { "id": "c1", "type": "cond", "label": "a[j] == b[k]?", "yes": "l2", "no": "l3" },
+        { "id": "end", "type": "end", "label": "Конец" }
+      ],
+      "operators": [
+        {
+          "id": 1,
+          "label": "Цикл i = n/2..n",
+          "countExpr": "n / 2 + 1",
+          "options": ["n / 2 + 1", "n²", "log₂ n", "n / 4"]
+        },
+        {
+          "id": 2,
+          "label": "Цикл j (j ≤ n/2)",
+          "countExpr": "n / 2",
+          "options": ["n / 2", "n", "log₂ n", "n²"]
+        },
+        {
+          "id": 3,
+          "label": "Цикл k *= 2 (худш./лучш.)",
+          "countExpr": "log₂ n / 1",
+          "options": ["log₂ n / 1", "n / 1", "log₂ n / log₂ n", "1 / 1"]
+        }
+      ],
+      "worst": "n^2 log n",
+      "avg": "n^2 log n",
+      "best": "n^2",
+      "explanation": "j + n/2 ≤ n эквивалентно j ≤ n/2. В худшем и среднем: (n/2)·(n/2)·log₂ n = Θ(n² log n). В лучшем: k обрывается за 1 шаг, но i и j дают (n/2)·(n/2) = Θ(n²)."
+    },
+    {
+      "id": "preset_att1_var5",
+      "title": "Аттестация 1 • Вариант 5",
+      "source": "Атт1_Вар5.jpg / Шпаргалка_Часть_1.md",
+      "pseudocode": [
+        "1. for (i = n; i >= 1; i -= 2)",
+        "2.   for (j = n; j >= 1; j -= 2)",
+        "3.     for (k = n; k > 1; k /= 2)",
+        "4.       if (a[j] == b[k]) break;"
+      ],
+      "flowchartNodes": [
+        { "id": "start", "type": "start", "label": "Начало", "next": "l1" },
+        { "id": "l1", "type": "loop", "label": "i = n; i ≥ 1; i -= 2", "next": "l2" },
+        { "id": "l2", "type": "loop", "label": "j = n; j ≥ 1; j -= 2", "next": "l3" },
+        { "id": "l3", "type": "loop", "label": "k = n; k > 1; k /= 2", "next": "c1" },
+        { "id": "c1", "type": "cond", "label": "a[j] == b[k]?", "yes": "l2", "no": "l3" },
+        { "id": "end", "type": "end", "label": "Конец" }
+      ],
+      "operators": [
+        {
+          "id": 1,
+          "label": "Цикл i -= 2",
+          "countExpr": "n / 2",
+          "options": ["n / 2", "n", "log₂ n", "2n"]
+        },
+        {
+          "id": 2,
+          "label": "Цикл j -= 2",
+          "countExpr": "n / 2",
+          "options": ["n / 2", "n", "log₂ n", "n²"]
+        },
+        {
+          "id": 3,
+          "label": "Цикл k /= 2 (худш./лучш.)",
+          "countExpr": "log₂ n / 1",
+          "options": ["log₂ n / 1", "n/2 / 1", "log₂ n / log₂ n", "1 / 1"]
+        }
+      ],
+      "worst": "n^2 log n",
+      "avg": "n^2 log n",
+      "best": "n^2",
+      "explanation": "Шаг −2 даёт n/2 итераций, шаг /2 даёт log₂ n. Произведение в худшем/среднем: Θ(n² log n), в лучшем при break на первом шаге k: Θ(n²)."
+    },
+    {
+      "id": "preset_ticket_var4",
+      "title": "Билет 2025/26 • Вариант 4 (ловушка j % i == 0)",
+      "source": "Билеты_2025_26.docx / Шпаргалка_Часть_1.md",
+      "pseudocode": [
+        "1. for (i = 1; i <= n; i++)",
+        "2.   for (j = i; j <= i*i - 1; j++)",
+        "3.     if (j % i == 0)",
+        "4.       for (k = 1; k <= n; k *= 2) count++;"
+      ],
+      "flowchartNodes": [
+        { "id": "start", "type": "start", "label": "Начало", "next": "l1" },
+        { "id": "l1", "type": "loop", "label": "i = 1; i ≤ n; i++", "next": "l2" },
+        { "id": "l2", "type": "loop", "label": "j = i; j ≤ i²−1; j++", "next": "c1" },
+        { "id": "c1", "type": "cond", "label": "j % i == 0?", "yes": "l3", "no": "l2" },
+        { "id": "l3", "type": "loop", "label": "k = 1; k ≤ n; k *= 2", "next": "op1" },
+        { "id": "op1", "type": "op", "label": "count++", "next": "l3" },
+        { "id": "end", "type": "end", "label": "Конец" }
+      ],
+      "operators": [
+        {
+          "id": 1,
+          "label": "Цикл i = 1..n",
+          "countExpr": "n",
+          "options": ["n", "n²", "n − 1", "log₂ n"]
+        },
+        {
+          "id": 2,
+          "label": "Всего проверок j % i == 0",
+          "countExpr": "Σ(i² − i) = (n³ − n)/3",
+          "options": ["Σ(i² − i) = (n³ − n)/3", "n²", "n² log₂ n", "n⁴ / 4"]
+        },
+        {
+          "id": 3,
+          "label": "Выполнений тела count++",
+          "countExpr": "Θ(n² log₂ n)",
+          "options": ["Θ(n² log₂ n)", "Θ(n³ log₂ n)", "Θ(n³)", "Θ(log₂ n)"]
+        }
+      ],
+      "worst": "n^3",
+      "avg": "n^3",
+      "best": "n^3",
+      "explanation": "Условие j % i == 0 детерминировано и истинно ровно (i−1) раз на каждом i, поэтому суммарно ветвь «Да» исполняет Θ(n² log n) операций, но сама проверка условия в цикле j выполняется (n³−n)/3 = Θ(n³) раз! Доминирует Θ(n³) во всех трёх случаях."
+    },
+    {
+      "id": "preset_att1_examples_var4",
+      "title": "Примеры 1 аттестации • Вариант 4 (k = 1..j)",
+      "source": "Примеры_заданий_1_аттестация.docx / Шпаргалка_Часть_1.md",
+      "pseudocode": [
+        "1. for (i = 1; i <= n; i++)",
+        "2.   for (j = i; j <= i*i - 1; j++)",
+        "3.     if (j % i == 0)",
+        "4.       for (k = 1; k <= j; k++) count++;"
+      ],
+      "flowchartNodes": [
+        { "id": "start", "type": "start", "label": "Начало", "next": "l1" },
+        { "id": "l1", "type": "loop", "label": "i = 1; i ≤ n; i++", "next": "l2" },
+        { "id": "l2", "type": "loop", "label": "j = i; j ≤ i²−1; j++", "next": "c1" },
+        { "id": "c1", "type": "cond", "label": "j % i == 0?", "yes": "l3", "no": "l2" },
+        { "id": "l3", "type": "loop", "label": "k = 1; k ≤ j; k++", "next": "op1" },
+        { "id": "op1", "type": "op", "label": "count++", "next": "l3" },
+        { "id": "end", "type": "end", "label": "Конец" }
+      ],
+      "operators": [
+        {
+          "id": 1,
+          "label": "Проверки j % i == 0",
+          "countExpr": "(n³ − n) / 3",
+          "options": ["(n³ − n) / 3", "n²", "n⁴ / 4", "n² log₂ n"]
+        },
+        {
+          "id": 2,
+          "label": "Итераций k при j = m·i (1 ≤ m < i)",
+          "countExpr": "Σᵢ Σₘ (m·i) = Θ(n⁴)",
+          "options": ["Σᵢ Σₘ (m·i) = Θ(n⁴)", "Θ(n³)", "Θ(n² log₂ n)", "Θ(n³ log₂ n)"]
+        }
+      ],
+      "worst": "n^4",
+      "avg": "n^4",
+      "best": "n^4",
+      "explanation": "В отличие от билета 2025/26, здесь внутренний цикл k линейный до j (до i²). Сумма ∑ᵢ₌₁ⁿ ∑ₘ₌₁^{i−1} (m·i) ≈ ∑ i³/2 = Θ(n⁴) — она перевешивает Θ(n³) проверок условия, поэтому O(n⁴) во всех случаях."
+    },
+    {
+      "id": "preset_suzdal_scaling",
+      "title": "Suzdal_ekz • Масштабирование времени выполнения",
+      "source": "Аудит_старых_шпор.md (Suzdal_ekz №4)",
+      "pseudocode": [
+        "Дано: при n₁ = 100 время T(100) = 0.5 мс.",
+        "Найти T(500) для алгоритма сложности O(n log₂ n).",
+        "Также проверьте O(n²): 12.5 мс, O(n³): 62.5 мс."
+      ],
+      "flowchartNodes": [
+        { "id": "start", "type": "start", "label": "n₁ = 100, T₁ = 0.5 мс", "next": "op1" },
+        { "id": "op1", "type": "op", "label": "f(n) = n · log₂ n", "next": "op2" },
+        { "id": "op2", "type": "op", "label": "T₂ = T₁ · (n₂/n₁) · (log₂ n₂ / log₂ n₁)", "next": "end" },
+        { "id": "end", "type": "end", "label": "T(500) ≈ 3.37 мс" }
+      ],
+      "operators": [
+        {
+          "id": 1,
+          "label": "Отношение размеров n₂ / n₁",
+          "countExpr": "5",
+          "options": ["5", "25", "log₂ 5", "500"]
+        },
+        {
+          "id": 2,
+          "label": "Логарифмический множитель",
+          "countExpr": "log₂(500) / log₂(100) ≈ 1.3495",
+          "options": [
+            "log₂(500) / log₂(100) ≈ 1.3495",
+            "log₂(5) ≈ 2.3219",
+            "1",
+            "5 · log₂(5)"
+          ]
+        }
+      ],
+      "worst": "n log n",
+      "avg": "n log n",
+      "best": "n log n",
+      "scaling": {
+        "n1": 100,
+        "t1Ms": 0.5,
+        "n2": 500,
+        "targetClass": "n log n",
+        "expectedMs": 3.37,
+        "trapNote": "Типичная ошибка: 2.5 * log2(5) = 5.80 мс вместо отношения log2(500)/log2(100)!"
+      },
+      "explanation": "T(500) = 0.5 · (500/100) · (log₂(500)/log₂(100)) = 2.5 · 1.349485 ≈ 3.37 мс. Нельзя заменять отношение логарифмов на log₂(n₂/n₁)!"
+    }
+  ],
+  "graphs": [
+    {
+      "id": "preset_g1",
+      "title": "Граф g1 (02_graphs_templates.cpp)",
+      "source": "02_graphs_templates.cpp",
+      "problem": {
+        "id": "preset_g1",
+        "algorithm": "dijkstra",
+        "directed": false,
+        "n": 5,
+        "matrix": [
+          [0, 26, 19, 46, 49],
+          [26, 0, 29, 0, 18],
+          [19, 29, 0, 0, 34],
+          [46, 0, 0, 0, 0],
+          [49, 18, 34, 0, 0]
+        ],
+        "start": 0,
+        "target": 4
+      },
+      "expected": {
+        "dist": [0, 26, 19, 46, 44],
+        "parent": [-1, 0, 0, 0, 1],
+        "path": [0, 1, 4],
+        "diameter": 90
+      }
+    },
+    {
+      "id": "preset_g2_disconnected",
+      "title": "Несвязный граф g2 (защита v == -1)",
+      "source": "02_graphs_templates.cpp",
+      "problem": {
+        "id": "preset_g2_disconnected",
+        "algorithm": "dijkstra",
+        "directed": false,
+        "n": 4,
+        "matrix": [
+          [0, 1, 1, 0],
+          [1, 0, 0, 0],
+          [1, 0, 0, 0],
+          [0, 0, 0, 0]
+        ],
+        "start": 0,
+        "target": 3
+      },
+      "expected": {
+        "dist": [0, 1, 1, 1000000000],
+        "terminatedEarly": true
+      }
+    },
+    {
+      "id": "preset_suzdal_ekz",
+      "title": "Орграф Suzdal_ekz / Билет 2025/26 (6 вершин)",
+      "source": "Аудит_старых_шпор.md / Билеты_2025_26.docx",
+      "problem": {
+        "id": "preset_suzdal_ekz",
+        "algorithm": "dijkstra",
+        "directed": true,
+        "n": 6,
+        "matrix": [
+          [0, 9, 0, 0, 2, 0],
+          [0, 0, 1, 8, 0, 0],
+          [0, 0, 0, 16, 0, 3],
+          [5, 0, 0, 0, 0, 5],
+          [0, 0, 0, 4, 0, 7],
+          [0, 0, 0, 0, 0, 0]
+        ],
+        "start": 0,
+        "target": 2
+      },
+      "expected": {
+        "dist": [0, 9, 10, 6, 2, 9],
+        "path": [0, 1, 2]
+      }
+    },
+    {
+      "id": "preset_lecture5_floyd",
+      "title": "Лекция 5 • Алгоритм Флойда (5 вершин)",
+      "source": "Лекция_5_Алгоритм_Флойда.pdf",
+      "problem": {
+        "id": "preset_lecture5_floyd",
+        "algorithm": "floyd",
+        "directed": false,
+        "n": 5,
+        "matrix": [
+          [0, 2, 0, 3, 5],
+          [2, 0, 8, 0, 7],
+          [0, 8, 0, 10, 1],
+          [3, 0, 10, 0, 12],
+          [5, 7, 1, 12, 0]
+        ],
+        "start": 0
+      },
+      "expected": {
+        "finalRow0": [0, 2, 6, 3, 5]
+      }
+    }
+  ],
+  "avl": [
+    {
+      "id": "preset_avl_ticket_var3",
+      "title": "Билет 2025/26 • Вариант 3",
+      "source": "Билеты_2025_26.docx / Шпаргалка_Часть_1.md",
+      "keys": [20, 70, 40, 10, 90, 60, 50, 80, 30],
+      "expectedRoot": 40,
+      "expectedHeight": 4,
+      "expectedRootBf": -1
+    },
+    {
+      "id": "preset_avl_practice_all",
+      "title": "Практика (все типы поворотов LL, RR, LR)",
+      "source": "Шпаргалка_Часть_1.md",
+      "keys": [30, 10, 20, 40, 50, 45, 5, 1, 35, 37],
+      "expectedRoot": 40,
+      "expectedRotations": ["LR(30)", "RR(30)", "RR(20)", "LL(10)", "RR(30)"]
+    }
+  ],
+  "sorting": [
+    {
+      "id": "preset_shell_att2_var6",
+      "title": "Шелл • Аттестация 2, Вариант 6",
+      "source": "Атт2_Вар6.jpg / Шпаргалка_Часть_1.md",
+      "algorithm": "shell",
+      "array": [6, 2, 5, 4, 9, 5, 8, 1, 3, 7],
+      "expectedSwaps": 11
+    },
+    {
+      "id": "preset_hoare_var1_etalon",
+      "title": "Хоар • Вариант 1 (Эталон)",
+      "source": "Вариант_1_Эталон_Хоар_и_МВиГ.pdf",
+      "algorithm": "hoare",
+      "array": [5, 4, 7, 2, 3, 9, 1, 6, 8, 2],
+      "expectedSwaps": 9,
+      "expectedSegments": 9,
+      "expectedNoops": 2
+    }
+  ],
+  "opt": {
+    "little": [
+      {
+        "id": "preset_little_var1_5x5",
+        "title": "МВиГ Литтла • Вариант 1 (Эталон 5×5)",
+        "source": "Вариант_1_Эталон_Хоар_и_МВиГ.pdf",
+        "matrix": [
+          [null, 24, 23, 31, 42],
+          [24, null, 45, 36, 48],
+          [23, 45, null, 32, 26],
+          [31, 36, 32, null, 14],
+          [42, 48, 26, 14, null]
+        ],
+        "expectedH0": 99,
+        "expectedOptimalCost": 123,
+        "expectedTour": [1, 2, 4, 5, 3, 1]
+      },
+      {
+        "id": "preset_little_lecture8_6x6",
+        "title": "МВиГ Литтла • Лекция 8 (6×6)",
+        "source": "Лекция_8_Метод_ветвей_и_границ.pdf",
+        "matrix": [
+          [null, 5, 4, 2, 6, 3],
+          [5, null, 8, 2, 4, 9],
+          [4, 8, null, 6, 3, 7],
+          [2, 2, 6, null, 9, 5],
+          [6, 4, 3, 9, null, 7],
+          [3, 9, 7, 5, 7, null]
+        ],
+        "expectedH0": 16,
+        "expectedOptimalCost": 21
+      }
+    ],
+    "knapsack": [
+      {
+        "id": "preset_knapsack_var3",
+        "title": "Рюкзак 0/1 • Билет Вариант 3",
+        "source": "Билеты_2025_26.docx / Шпаргалка_Часть_1.md",
+        "items": [
+          { "weight": 2, "value": 7 },
+          { "weight": 4, "value": 2 },
+          { "weight": 1, "value": 5 },
+          { "weight": 3, "value": 1 }
+        ],
+        "capacity": 6,
+        "expectedMaxValue": 13,
+        "expectedPickedItems": [1, 3, 4]
+      },
+      {
+        "id": "preset_knapsack_lecture8",
+        "title": "Рюкзак 0/1 • Лекция 8",
+        "source": "Лекция_8_Динамическое_программирование.pdf / Шпаргалка_Часть_1.md",
+        "items": [
+          { "weight": 6, "value": 30 },
+          { "weight": 3, "value": 14 },
+          { "weight": 4, "value": 16 },
+          { "weight": 2, "value": 9 }
+        ],
+        "capacity": 10,
+        "expectedMaxValue": 46,
+        "expectedPickedItems": [1, 3]
+      }
+    ]
+  }
+}
